@@ -32,7 +32,9 @@ KitsuneBot should come with the following 2 files:
 - `kitsunebot.py` - this program activates the bot itself.
 - `data.txt` - this stores the bot data, and you'll need to modify this in order for the bot to post. (It's pretty self-explanatory.)
 You only need to worry about modifying `data.txt` - you'll need to update this with your channel info.
+
 (In the future, there will be a dedicated `kitsuneinterface.py` program to do this more easily, but for now, you'll have to edit the text file directly.)
+
 You'll want to add the following information to it:
 1. Your AltStream bot token. If you haven't made one already, you'll want to to this. Log into Altstream, then go to Settings > Channel Bots, and generate a new bot token. Paste this on the line underneath "BOT TOKEN".
 2. Your channel name. Paste this on the line underneath "CHANNEL NAME".
@@ -41,7 +43,7 @@ You'll want to add the following information to it:
 
 Once you have everything ported over, you're good to go!
 
-## Running the bot.
+## Running The Bot
 Before starting your stream, open `kitsunebot.py` and run it. If everything was set up right: the following things should happen:
 - A few messages should get printed to the Python shell confirming data was loaded.
 - A "`(bot name)` is online" message should be posted to your AltStream.
@@ -51,7 +53,7 @@ If all of the above don't happen, double-check that you set up everything correc
 While the bot is active, it should output to the shell every time it detects a new message, with the message ID shown for debug purposes.
 If a text command was detected, this will be reflected in the shell output too.
 
-## Closing the bot.
+## Closing The Bot
 Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterrupt (Ctrl+C). When executed, both the bot and the shell will post a disconnect message, without any error text showing up.
 
 # Version History + What's New
