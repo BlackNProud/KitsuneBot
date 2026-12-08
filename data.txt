@@ -1,0 +1,13 @@
+¶ KitsuneBot v1.0.0
+¶ Any lines that have "¶" at the start should not be deleted; it will break the scripts otherwise.
+¶ BOT TOKEN
+[Paste your bot token here!]
+¶ CHANNEL NAME
+[Paste your channel name here!]
+¶ BOT NAME
+[Paste your bot name here!]
+¶ COMMANDS
+¶ Paste each command name and response on a separate line, as shown below.
+!commandname
+Response text from the bot
+¶
