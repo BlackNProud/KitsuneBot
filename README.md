@@ -31,7 +31,9 @@ If you've done everything right, you should be good to go!
 KitsuneBot should come with the following 2 files:
 - `kitsunebot.py` - this program activates the bot itself.
 - `data.txt` - this stores the bot data, and you'll need to modify this in order for the bot to post. (It's pretty self-explanatory.)
-You only need to worry about modifying `data.txt` - you'll need to update this with your channel info. You'll want to add the following information to it:
+You only need to worry about modifying `data.txt` - you'll need to update this with your channel info.
+(In the future, there will be a dedicated `kitsuneinterface.py` program to do this more easily, but for now, you'll have to edit the text file directly.)
+You'll want to add the following information to it:
 1. Your AltStream bot token. If you haven't made one already, you'll want to to this. Log into Altstream, then go to Settings > Channel Bots, and generate a new bot token. Paste this on the line underneath "BOT TOKEN".
 2. Your channel name. Paste this on the line underneath "CHANNEL NAME".
 3. Your chatbot's name, if you have one. Paste this on the line under "BOT NAME".
