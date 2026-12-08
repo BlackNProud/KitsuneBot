@@ -35,9 +35,6 @@ COMMANDS = {}
 while DATA_PARSED[idx] != delimiter:
     COMMANDS.update({DATA_PARSED[idx]:DATA_PARSED[idx + 1]})
     idx += 2
-print("Commands list loaded.")
-
-sys.exit()
 
 # Other variables.
 global_frame = 0
