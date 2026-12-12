@@ -50,7 +50,7 @@ second_to_last_message = ""
 # Credit to curlconverter for most of this code.
 
 def parseResponse(message):
-    # Used to convert the message output into a response.
+    # Will eventually be used to convert variables in the response text.
     # For now, just return the unmodified message.
     return message
 
