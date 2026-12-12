@@ -57,7 +57,11 @@ If a text command was detected, this will be reflected in the shell output too.
 Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterrupt (Ctrl+C). When executed, both the bot and the shell will post a disconnect message, without any error text showing up.
 
 # Version History + What's New
-- v1.0.0 (current): Initial release.
+- v0.6.0:
+    - Can now reliably distinguish between messages, stickers, and shoutouts.
+    - Started implementing code to add in dynamic variables and events.
+    - Fixed a lot of bugs causing the system to crash.
+- v0.5.0: Initial beta release. Can process incoming messages, and can output responses for simple text commands.
 
 # Credits
 - The AltStream team for the public API used
