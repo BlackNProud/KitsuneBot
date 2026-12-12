@@ -2,7 +2,7 @@
 
 # Initialization
 import requests, sys
-print("KitsuneBot v1.0.0")
+print("KitsuneBot v0.6.0")
 
 # Load necessary data from data.txt
 with open("data.txt") as file:
@@ -23,7 +23,7 @@ BOT_TOKEN = DATA_PARSED[3]
 CHANNEL_NAME = DATA_PARSED[5]
 BOT_NAME = DATA_PARSED[7]
 if DATA_PARSED[7] in ["[Paste your bot name here!]", ""]:
-    BOT_NAME = CHANNEL_NAME
+    BOT_NAME = "KitsuneBot"
 else:
     BOT_NAME = DATA_PARSED[7]
 print("Channel info loaded.")
@@ -37,22 +37,32 @@ while DATA_PARSED[idx] != delimiter:
     idx += 2
 
 # Other variables.
+DEBUG_MODE = False
+VARIABLES = [] # Will eventually be used to make dynamic variables.
+event_channels = 5
 global_frame = 0
 last_message = ""
-second_to_last_message = ""
 message_requests = 0
 message_latch = 0
+second_to_last_message = ""
 
 # Helper functions: AltStream API requests translated into Python
 # Credit to curlconverter for most of this code.
+
+def parseResponse(message):
+    # Used to convert the message output into a response.
+    # For now, just return the unmodified message.
+    return message
+
 def postMessage(text):
     # Posts a message from the bot.
+    message = parseResponse(text)
     headers = {
         "Authorization": "Bearer " + BOT_TOKEN,
     }
     json_data = {
         "channel": CHANNEL_NAME,
-        "message": text,
+        "message": message,
     }
     response = requests.post("https://altstream.online/api/v2/chat", headers=headers, json=json_data)
     
@@ -64,8 +74,17 @@ def getLastMessage():
         "limit": "1",
     }
     
-    data_packet = requests.get("https://altstream.online/api/chat", params=params).json()[0]
+    data_packet = requests.get("https://altstream.online/api/chat", params=params).json()
     return data_packet
+
+def checkVariable(raw_data):
+    # Any word that starts with $ will be treated like a variable at first.
+    word = raw_data[1:]
+    if word not in VARIABLES:
+        return raw_data
+    else:
+        # This would check what variable it is; and return the appropriate response.
+        return raw_data
 
 # Post an initial message on startup.
 postMessage("*%s is online*" % (BOT_NAME))
@@ -75,33 +94,70 @@ try:
     while True:
         # The global_frame variable will be used to periodically swap between methods.
         global_frame += 1
-        if global_frame % 3 == 0:
+        if global_frame % event_channels == 0:
             # Used to check if any new messages were posted.
             message_requests += 1
-            second_to_last_message = last_message
-            last_message = getLastMessage()
-            if last_message != second_to_last_message:
-                # New message received.
-                message_latch = 0
-                print("Message %s retrieved: \"%s\"" % (last_message["id"], last_message["text"]))
 
-                # Check if the first word is a command.
-                words = last_message["text"].split()
-                args = words[1:] # Will use this later when I figure out arguments.
-                if words[0] in COMMANDS:
-                    print("Command %s recognized." % (words[0]))
-                    postMessage(COMMANDS[words[0]])
-                    print("Command %s run." % (words[0]))
+
+            # Grab the most recent message and determine what type it is.
+            last_message = getLastMessage()
+            message_type = ""
+            if last_message == None:
+                # Error happened when getting messages. Pass.
+                last_message == ""
+                message_type = "Error"
+            elif len(last_message) == 1:
+                # Only a single item in the list. Grab the message contents and what type it is.
+                last_message = last_message[0]
+                message_type = last_message["type"]
+                if message_type == "message" and "stickerUrl" in last_message:
+                    # Exception for stickers - otherwise this would crash the code.
+                    message_type = "sticker"
+            else:
+                pass
+            
+            if last_message != second_to_last_message:
+                second_to_last_message = last_message
+                message_latch = 0
+
+                if message_type == "message":
+                    # Handles simple messages.
+                    if message_requests > 1: # Don't pull the initial startup message
+                        print("New message | %s: \"%s\"" % (last_message["author"], last_message["text"]))
+                    
+                    # Check if the first word is a command.
+                    words = last_message["text"].split()
+                    args = words[1:] # Will use this later when I figure out arguments.
+                    if words[0] in COMMANDS:
+                        # Command recognized. For now, print the appropriate response.
+                        print("Command %s recognized." % (words[0]))
+                        postMessage(COMMANDS[words[0]])
+                        print("Command %s run." % (words[0]))
+                elif message_type == "shoutout":
+                    # Handles shoutouts.
+                    last_message = last_message["data"]
+                    print("New shoutout | %s shouted out by %s." % (last_message["targetDisplayName"], last_message["shoutedBy"]))                    
+                elif message_type == "sticker":
+                    # Handles stickers.
+                    print("New message (sticker) | %s: \"%s\"" % (last_message["author"], last_message["stickerName"]))
+                    pass
             else:
                 # Nothing new received yet.
                 if message_latch == 0:
-                    print("Awaiting new messages...")
+                    # For the first time nothing new is detected. If there's anything that needs to be reset, do it here
+                    pass
                 message_latch = 1
-        elif global_frame % 3 == 1:
+        elif global_frame % event_channels == 1:
+            # Reserved for when follow events are implemented.
+            pass
+        elif global_frame % event_channels == 2:
+            # Reserved for any other events I can implement.
+            pass
+        elif global_frame % event_channels == 3:
             # Reserved for when timers are implemented.
             pass
         else:
-            # If I can figure out events, they'll go here
+            # Can't think of anything else to add yet
             pass
 except KeyboardInterrupt:
     postMessage("*%s was disconnected.*" % (BOT_NAME))
