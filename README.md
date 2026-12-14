@@ -68,6 +68,7 @@ While the bot is active, it should output to the shell every time one of the fol
 Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterrupt (Ctrl+C). When executed, both the bot and the shell will post a disconnect message, without any error text showing up.
 
 # Version History + What's New
+
 - v0.6.0 (beta):
     - Can now reliably distinguish between messages, stickers, and shoutouts.
     - Started implementing code to add in dynamic variables and events.
@@ -77,6 +78,7 @@ Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterr
 # Credits
 - The AltStream team for the public API used
 - Curlconverter on GitHub for the curl-to-python converter
-- The Requests team for the HTTP requests library
+- rasql for the pygame text input tutorial (heavily modified)
+- The respective teams behind the pygame, pyperclip, and requests libraries
 - All other code by me.
 - Zero generative AI was used in this, obviously
