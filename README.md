@@ -69,6 +69,10 @@ Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterr
 
 # Version History + What's New
 
+- v0.7.0 (beta):
+    - Added the Pygame interface! It's now possible to manage commands and settings in a much more user-friendly interface. (Graphics are a placeholder currently)
+    - Changed the formatting of the data file to support more data types.
+    - Small bug fixes and tweaks.
 - v0.6.0 (beta):
     - Can now reliably distinguish between messages, stickers, and shoutouts.
     - Started implementing code to add in dynamic variables and events.
