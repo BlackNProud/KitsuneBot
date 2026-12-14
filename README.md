@@ -9,6 +9,8 @@ While definitely not the best solution, this provides a stable connection to Alt
 ## Requirements
 - [Python 3.14](https://www.python.org/downloads/) or newer
 - The following Python libraries:
+    - [`pygame`](https://pypi.org/project/pygame/) 
+    - [`pyperclip`](https://pypi.org/project/pyperclip/)
     - [`requests`](https://requests.readthedocs.io/en/latest/)
 
 ## Setup
@@ -21,25 +23,33 @@ You'll need to do the following in order to run this:
 | macOS | No | [Using Python on macOS](https://docs.python.org/3/using/mac.html) |
 | Linux | Yes | [Using Python on Unix platforms](https://docs.python.org/3/using/unix.html#on-linux) |
 2. Install the external Python libraries needed. Start by opening up your operating system's terminal app (Windows Terminal on Windows, Terminal on macOS/Linux). Then for each library, paste in the installation command needed, and it should start installing.
-Below is a list of the libraries needed, the commands to install them, and an installation guide for each, just in case:
+Below is a list of the libraries needed, the purposes behind each one, and an installation guide for each, just in case:
 
-| Library | Command | Installation Guide |
+| Library | Purpose | Installation Guide |
 | --- | --- | --- |
-| `requests` | `$ python -m pip install requests` | [Installation of Requests](https://requests.readthedocs.io/en/latest/user/install/#install) |
+| `pygame` | Rendering the graphics in the interface | [Pygame • PyPI](https://pypi.org/project/pygame/) |
+| `pyperclip` | Enabling copy-paste functionality | [Pyperclip • PyPI](https://pypi.org/project/pyperclip/) |
+| `requests` | Handling the connection to AltStream | [Installation of Requests](https://requests.readthedocs.io/en/latest/user/install/#install) |
+
 If you've done everything right, you should be good to go!
-3. Set up your channel data.
-KitsuneBot should come with the following 2 files:
+
+## Setting Up Channel Info.
+KitsuneBot should come with the following 3 files:
 - `kitsunebot.py` - this program activates the bot itself.
-- `data.txt` - this stores the bot data, and you'll need to modify this in order for the bot to post. (It's pretty self-explanatory.)
-You only need to worry about modifying `data.txt` - you'll need to update this with your channel info.
-
-(In the future, there will be a dedicated `kitsuneinterface.py` program to do this more easily, but for now, you'll have to edit the text file directly.)
-
-You'll want to add the following information to it:
-1. Your AltStream bot token. If you haven't made one already, you'll want to to this. Log into Altstream, then go to Settings > Channel Bots, and generate a new bot token. Paste this on the line underneath "BOT TOKEN".
-2. Your channel name. Paste this on the line underneath "CHANNEL NAME".
-3. Your chatbot's name, if you have one. Paste this on the line under "BOT NAME".
-4. Any chat commands. These should be written with the command name on one line, and the command response on a separate line. An example command is provided to show how to do this. (It should be noted that these don't support arguments/variables yet.)
+- `kitsuneinterface.py` - this program is used to edit the bot data; it's fairly easy to use.
+- `data.txt` - this stores the bot data. (You don't need to modify this, any data modification is done through the second program.
+Launch `kitsuneinterface.py` - this should open a graphics-based window, which should let you edit your channel data.
+### Channel Info
+If you head over to the Settings tab, you should see a few settings you'll want to edit. Clicking on the text boxes should bring up an interface allowing you to edit the text. You'll want to edit the following:
+- Bot Token - if you don't have an existing bot token from AltStream, you'll need to make one (this can easily be done in AltStream settings, under Channel Bots). Paste this into the program.
+- Username - this needs to be your channel username, *not* your display name.
+- Bot Name (optional) - this is used so your bot name can appear in the chatbot's messages. (If left blank, it will simply output "KitsuneBot" in the bot's messages.)
+### Commands
+The Commands tab will let you add commands to the bot.
+- Adding Commands: Click the "New Command" button at the bottom, and it should prompt you to type in a new command name. Once that's done, it'll add it to the bottom of the commands list, with a default response.
+- Editing Commands: Clicking on the text box for the name or response will let you edit either one.
+- Toggling Comands: Got a command you don't want to use now, but want to save? The first checkbox (currently a red/green square, as a placeholder) will let you toggle the command to be active or inactive.
+- Deleting commands: The delete button to the far right of every command (currently a gray square as a placeholder) will let you get rid of commands permanently.
 
 Once you have everything ported over, you're good to go!
 
@@ -47,21 +57,22 @@ Once you have everything ported over, you're good to go!
 Before starting your stream, open `kitsunebot.py` and run it. If everything was set up right: the following things should happen:
 - A few messages should get printed to the Python shell confirming data was loaded.
 - A "`(bot name)` is online" message should be posted to your AltStream.
-- Text saying "`Message received`" should appear in the shell, followed by "`Awaiting new messages...`"
 If all of the above don't happen, double-check that you set up everything correctly.
 
-While the bot is active, it should output to the shell every time it detects a new message, with the message ID shown for debug purposes.
-If a text command was detected, this will be reflected in the shell output too.
+While the bot is active, it should output to the shell every time one of the following is sent:
+- A new message (if a command is run, it will reflect that in the shell output too)
+- A new sticker
+- A new shoutout
 
 ## Closing The Bot
 Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterrupt (Ctrl+C). When executed, both the bot and the shell will post a disconnect message, without any error text showing up.
 
 # Version History + What's New
-- v0.6.0:
+- v0.6.0 (beta):
     - Can now reliably distinguish between messages, stickers, and shoutouts.
     - Started implementing code to add in dynamic variables and events.
     - Fixed a lot of bugs causing the system to crash.
-- v0.5.0: Initial beta release. Can process incoming messages, and can output responses for simple text commands.
+- v0.5.0 (beta): Initial beta release. Can process incoming messages, and can output responses for simple text commands.
 
 # Credits
 - The AltStream team for the public API used
