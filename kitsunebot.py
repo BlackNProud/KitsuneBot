@@ -15,10 +15,9 @@ def check(condition, error_message):
     if condition:
         print(error_message)
         sys.exit()
-check(DATA_PARSED[3][0:7] != "as_bot_", "Invalid bot token - please make sure you've entered it correctly.")
-check(DATA_PARSED[5] == "[Paste your channel name here!]", "It doesn't look like you added your channel name to this; please make sure to do that.")
-check(len(DATA_PARSED) % 2 == 0, "Error reading command data. (Make sure you have each individual command name and response on a separate line!)")
 
+# Load the Settings data.
+delimiter = "¶"
 BOT_TOKEN = DATA_PARSED[3]
 CHANNEL_NAME = DATA_PARSED[5]
 BOT_NAME = DATA_PARSED[7]
@@ -27,15 +26,26 @@ if DATA_PARSED[7] in ["[Paste your bot name here!]", ""]:
 else:
     BOT_NAME = DATA_PARSED[7]
 print("Channel info loaded.")
+# Check that the Settings data is loaded correctly.
+check(DATA_PARSED[3][0:7] != "as_bot_", "Invalid bot token - please make sure you've entered it correctly.")
+check(DATA_PARSED[5] == "[Paste your channel name here!]", "It doesn't look like you added your channel name to this; please make sure to do that.")
 
 # Load commands dictionary.
-idx = 10
-delimiter = "¶"
+idx = DATA_PARSED.index("%s COMMANDS" % (delimiter)) + 1
+diff = 0
 COMMANDS = {}
-while DATA_PARSED[idx] != delimiter:
-    COMMANDS.update({DATA_PARSED[idx]:DATA_PARSED[idx + 1]})
-    idx += 2
-
+# Check that there won't be any errors loading the dictionary values.
+while delimiter not in DATA_PARSED[diff + idx]:
+    diff += 1
+check(diff % 3 > 0, "Error reading command data.")
+# Load the dictionary.
+while delimiter not in DATA_PARSED[idx]:
+    temp = eval(DATA_PARSED[idx + 2])
+    check(temp not in [True, False], "Error reading command data.")  
+    if temp:
+        COMMANDS.update({DATA_PARSED[idx]: DATA_PARSED[idx + 1]})
+    idx += 3
+print("Commands dictionary loaded.")
 # Other variables.
 DEBUG_MODE = False
 VARIABLES = [] # Will eventually be used to make dynamic variables.
@@ -50,7 +60,7 @@ second_to_last_message = ""
 # Credit to curlconverter for most of this code.
 
 def parseResponse(message):
-    # Will eventually be used to convert variables in the response text.
+    # Used to convert the message output into a response.
     # For now, just return the unmodified message.
     return message
 
