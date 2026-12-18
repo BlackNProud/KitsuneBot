@@ -90,7 +90,7 @@ dark_mode = True
 delimiter = "¶"
 global_frame = 0
 mouse_pos = [None, None]
-version = "0.7.5"
+version = "0.7.6"
 # Helper Functions
 
 def loadData():
@@ -563,7 +563,6 @@ while running:
             if SCROLL_Y > len(COMMANDS) - MAX_COMMANDS:
                 SCROLL_Y = len(COMMANDS) - MAX_COMMANDS
             i = math.floor(SCROLL_Y)
-            print(len(COMMANDS))
             if len(COMMANDS) <= MAX_COMMANDS:
                 i = 0
                 loops = len(COMMANDS) - 1
