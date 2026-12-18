@@ -565,7 +565,7 @@ while running:
             i = math.floor(SCROLL_Y)
             if len(COMMANDS) <= MAX_COMMANDS:
                 i = 0
-                loops = len(COMMANDS) - 1
+                loops = len(COMMANDS)
             else:
                 i = math.floor(SCROLL_Y)
                 loops = MAX_COMMANDS
@@ -576,7 +576,10 @@ while running:
             y = 150
             for j in range(i, i + loops):
                 # Set up variables
-                command = COMMANDS[j]
+                try:
+                    command = COMMANDS[j]
+                except:
+                    command = COMMANDS[len(COMMANDS) - 1]
                 idx = COMMANDS.index(command)
 
                 # Check if hovering over any of the buttons.
