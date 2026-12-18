@@ -38,6 +38,7 @@ KitsuneBot should come with the following 3 files:
 - `kitsunebot.py` - this program activates the bot itself.
 - `kitsuneinterface.py` - this program is used to edit the bot data; it's fairly easy to use.
 - `data.txt` - this stores the bot data. (You don't need to modify this, any data modification is done through the second program.
+
 Launch `kitsuneinterface.py` - this should open a graphics-based window, which should let you edit your channel data.
 ### Channel Info
 If you head over to the Settings tab, you should see a few settings you'll want to edit. Clicking on the text boxes should bring up an interface allowing you to edit the text. You'll want to edit the following:
