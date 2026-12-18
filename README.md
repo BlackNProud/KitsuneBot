@@ -70,6 +70,7 @@ Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterr
 
 # Version History + What's New
 
+- v0.7.6 (beta): Emergency bugfix.
 - v0.7.5 (beta):
     - Interface now looks way more polished
     - Variables have been added! Currently the following ones are fully functional:
