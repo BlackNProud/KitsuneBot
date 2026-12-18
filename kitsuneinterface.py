@@ -14,48 +14,66 @@ COLORS = {
     "gray": (128, 128, 128)
 }
 COLOR_BG = {
-    True: (15, 12, 11),
-    False: (250, 250, 250)
+    True: (39, 13, 1),
+    False: (216, 193, 178)
 }
 COLOR_MENU = {
-    True: (70, 70, 70),
-    False: (190, 190, 190)
+    True: (68, 35, 32),
+    False: (171, 142, 124)
 }
 COLOR_HOVER = {
-    True: (100, 100, 100),
-    False: (220, 220, 220)
+    True: (89, 51, 47),
+    False: (192, 165, 147)
 }
 COLOR_ACTIVE = {
-    True: (50, 50, 50),
-    False: (170, 170, 170)
+    True: (55, 26, 24),
+    False: (152, 123, 103)
 }
 COLOR_TEXT = {
-    True: COLORS.get("white"),
-    False: COLORS.get("black")
+    True: (255, 239, 232),
+    False: (21, 8, 0)
 }
 COLOR_TEXTBOX = {
-    True: (40, 40, 40),
-    False: (215, 215, 215)
+    True: (56, 34, 24),
+    False: (187, 154, 132)
 }
 COLOR_TEXTBOX_HOVER = {
-    True: (55, 55, 55),
-    False: (230, 230, 230)
+    True: (86, 66, 58),
+    False: (201, 174, 154)
+}
+COLOR_CHECKBOX = {
+    True: (192, 160, 147),
+    False: (76, 51, 34)
+}
+COLOR_CHECKBOX_HOVER = {
+    True: (207, 175, 162),
+    False: (91, 66, 49)
+}
+COLOR_GRAY = {
+    True: (112, 102, 98),
+    False: (92, 84, 80)
 }
 BUTTON_LENGTH = 24
 BUTTON_PADDING = 3
 COMMANDS_FUNCTION = 0
-DELETE_START = 965
+COMMAND_TOGGLE_START = 900
+COMMAND_DELETE_START = 935
 EDITING_CAPTION = "Editing text."
 EDITING_TEXT = "Sphinx of black quartz, judge my vow"
 EDITING_RESPONSE = [0, 0]
 EDITING_PADDING = 60
 HOVER = []
+MAX_COMMANDS = 12
 MEDIUM_HEIGHT = 65
 MENU_TABS = ["Commands", "Events", "Timers", "Rewards", "Quotes", "Walkons", "Settings"]
 NAME_START = 210
 NAME_WIDTH = 150
 RESPONSE_START = 370
-RESPONSE_WIDTH = 550
+RESPONSE_WIDTH = 520
+SCROLL_Y = 0
+SCROLLBAR_X = 990
+SCROLL_START = 150
+SCROLL_END = 620
 SETTINGS_START = 235
 SETTINGS_TEXTBOX = 330
 SETTINGS_TEXTBOX_WIDTH = 350
@@ -64,7 +82,6 @@ SETTINGS_CHECKBOX_START = 263
 SWITCH_LENGTH = 65
 TEXTBOX_HEIGHT = 30
 TEXTBOX_PADDING = 5
-TOGGLE_START = 930
 WINDOW_SMALLEST = (700, 550)
 WINDOW_WIDTH = 1000
 WINDOW_HEIGHT = 700
@@ -73,7 +90,7 @@ dark_mode = True
 delimiter = "¶"
 global_frame = 0
 mouse_pos = [None, None]
-version = "0.7.0"
+version = "0.7.5"
 # Helper Functions
 
 def loadData():
@@ -111,7 +128,7 @@ def write(item):
 
 def saveData():
     # Save the current values to the data.txt file.
-    global SETTINGS
+    global SETTINGS, delimiter
     save_file = ""
     save_file += write("¶ KitsuneBot v1.0.0")
     save_file += write("¶ Any lines that have \"¶\" at the start should not be deleted; it will break the scripts otherwise.")
@@ -130,13 +147,9 @@ def saveData():
         save_file += write(command[1])
         save_file += write(command[2])
     save_file += write("¶ EVENTS")
-    save_file += write("¶")
     save_file += write("¶ TIMERS")
-    save_file += write("¶")
     save_file += write("¶ QUOTES")
-    save_file += write("¶")
     save_file += write("¶ REWARDS")
-    save_file += write("¶")
     save_file += write("¶ WALKONS")
     save_file += "¶"
     return save_file
@@ -207,23 +220,16 @@ def renderTextBox(text, x, y, width, crop = True):
     text_output = font_text.render(cropText(text, cutoff), True, COLOR_TEXT.get(dark_mode))
     screen.blit(text_output, (x + TEXTBOX_PADDING, y + TEXTBOX_PADDING))
 
-def renderCheckBox(x, y, value):
-    # Old piece of code to define a togglable checkmark
-    global COLORS, BUTTON_LENGTH
-    if value:
-        color = COLORS["green"]
-    else:
-        color = COLORS["red"]
-    pygame.draw.rect(screen, color, (x, y, BUTTON_LENGTH, BUTTON_LENGTH))
-
-def renderSwitch(x, y, value):
-    # Defines a togglable settings.
-    global COLORS, BUTTON_LENGTH, SWITCH_LENGTH
-    if value:
-        color = COLORS["green"]
-    else:
-        color = COLORS["red"]
-    pygame.draw.rect(screen, color, (x, y, SWITCH_LENGTH, BUTTON_LENGTH))
+def renderCheckmark(x, y, color):
+    pygame.draw.polygon(screen, color, [
+        (x - 1, y + 14),
+        (x + 8, y + 23),
+        (x + 10, y + 23),
+        (x + 22, y + 1),
+        (x + 18, y - 3),
+        (x + 8, y + 17),
+        (x + 2, y + 11)
+    ])
 
 def renderButton(x, y, width, text, size = 0):
     # Defines a simple button.
@@ -247,7 +253,48 @@ def renderButton(x, y, width, text, size = 0):
     screen.blit(button_text, center)
 
     return hover
+
+def renderCheckBox(x, y, value):
+    # Defines a togglable checkmark
+    global COLORS, BUTTON_LENGTH, BUTTON_PADDING
+    pygame.draw.rect(screen, COLOR_CHECKBOX.get(dark_mode), (x, y, BUTTON_LENGTH, BUTTON_LENGTH))
+    pygame.draw.rect(screen, COLOR_BG.get(dark_mode), (x + BUTTON_PADDING, y + BUTTON_PADDING, BUTTON_LENGTH - BUTTON_PADDING * 2, BUTTON_LENGTH - BUTTON_PADDING * 2))
+    if value:
+        renderCheckmark(x + 2, y + 2, COLOR_TEXTBOX.get(dark_mode))
+        renderCheckmark(x, y, COLORS["green"])
+
+def renderDeleteButton(x, y, idx):
+    # Defines a button for deleting something.
+    global BUTTON_PADDING, BUTTON_LENGTH
+    if hovering(x, y, BUTTON_LENGTH, BUTTON_LENGTH):
+        color = COLOR_CHECKBOX_HOVER.get(dark_mode)
+    else:
+        color = COLOR_CHECKBOX.get(dark_mode)
+    pygame.draw.polygon(screen, color, [
+        (x, y + 5),
+        (x + 4, y + 23),
+        (x + 19, y + 23),
+        (x + 23, y + 5)
+    ])
+    pygame.draw.polygon(screen, color, [
+        (x, y + 1),
+        (x, y + 2),
+        (x + 23, y + 2),
+        (x + 23, y + 1),
+        (x + 21, y),
+        (x + 2, y)
+    ])
+    pygame.draw.rect(screen, COLOR_BG.get(dark_mode), (x + 6, y + 10, 2, 8))
+    pygame.draw.rect(screen, COLOR_BG.get(dark_mode), (x + 11, y + 10, 2, 8))
+    pygame.draw.rect(screen, COLOR_BG.get(dark_mode), (x + 16, y + 10, 2, 8))
     
+def emptySection(item):
+    # Renders text if there's no content in the section.
+    no_data = font_text.render("No %ss saved yet. You should add one!" % (item), True, COLOR_TEXT.get(dark_mode))
+    center = no_data.get_rect(center=(WINDOW_WIDTH / 2 + 100, 300))
+    screen.blit(no_data, center)
+    
+
 def wrapText(text, chars=50):
     if len(text) == 0:
         return [text]
@@ -275,21 +322,26 @@ def wrapText(text, chars=50):
         wrapped.pop(0)
     return wrapped
 
+def scroll(list, displayed):
+    # Allows us to scroll through a list of items.
+    global scroll_input
+    
 # Set up a basic window.
 screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT),)
 pygame.display.set_caption("KitsuneBot Manager 🦊")
 
 # Set up other pygame things.
+clock = pygame.time.Clock()
+editable_text = ""
+font = pygame.font.SysFont(None, 48)
 font_text = pygame.font.SysFont(None, 25)
 font_menu = pygame.font.SysFont(None, 40)
 font_heading = pygame.font.SysFont(None, 80)
-clock = pygame.time.Clock()
-editable_text = 'Random Data Here'
-GLOBAL_VALUE = "Random Data Here"
-font = pygame.font.SysFont(None, 48)
 img = font.render(editable_text, True, COLOR_TEXT.get(True))
 rect = img.get_rect()
 rect.topleft = (0, 0)
+scroll_input = 0
+scroll_y = 0
 y_pos = 20
 cursor = pygame.Rect(rect.topright, (3, rect.height))
 
@@ -302,6 +354,7 @@ while running:
     mouse_status = None
     global_frame += 1
     symbol = ""
+    scroll_input = 0
     textbox_action = None
     for event in pygame.event.get():
         # Check if we've exited the program.
@@ -329,6 +382,11 @@ while running:
             else:
                 textbox_action = "add"
                 symbol = event.unicode
+        elif event.type == pygame.MOUSEWHEEL:
+            scroll_input = event.y
+            SCROLL_Y -= scroll_input
+            if SCROLL_Y < 0:
+                SCROLL_Y = 0
     pressed_keys = pygame.key.get_pressed()
     if pressed_keys[pygame.K_BACKSPACE]:
         backspace_tick += clock.get_fps() / 60
@@ -390,6 +448,7 @@ while running:
         if mouse_status and over_menu:
             active_section = math.floor(y_start / 80)
             COMMANDS_FUNCTION = 0
+            SCROLL_Y = 0
         # Render the section title.
         section_title = font_heading.render(MENU_TABS[active_section], True, COLOR_TEXT.get(dark_mode))
         center = section_title.get_rect(center=(WINDOW_WIDTH / 2 + 100, 45))
@@ -472,6 +531,7 @@ while running:
             if text_action[:2] == "CN":
                 # Edit the command name.
                 COMMANDS[int(text_action[2:])][0] = editable_text
+                EXISTING_COMMANDS[int(text_action[2:])] = editable_text
             elif text_action[:2] == "CR":
                 # Edit the command response.
                 COMMANDS[int(text_action[2:])][1] = editable_text
@@ -490,59 +550,77 @@ while running:
     elif active_section == 0:
         # Commands.
         HOVER = []
-
-        # Render the command headings.
-        command_heading = font_text.render("Name", True, COLOR_TEXT.get(dark_mode))
-        screen.blit(command_heading, (NAME_START + BUTTON_PADDING, 125))
-        command_heading = font_text.render("Response", True, COLOR_TEXT.get(dark_mode))
-        screen.blit(command_heading, (RESPONSE_START + BUTTON_PADDING, 125))
-        # Render the list of commands.
-        for command in COMMANDS:
-            # Set up variables
-            idx = COMMANDS.index(command)
-            y = 150 + 40 * idx
-
-            # Check if hovering over any of the buttons.
-            hover_data = [
-                hovering(NAME_START, y, NAME_WIDTH, TEXTBOX_HEIGHT),
-                hovering(RESPONSE_START, y, RESPONSE_WIDTH, TEXTBOX_HEIGHT),
-                hovering(TOGGLE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH),
-                hovering(DELETE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH)
-            ]
-            HOVER.append(hover_data)
+        if len(COMMANDS) == 0:
+            emptySection("command")
+        else:
+            # Render the command headings.
+            command_heading = font_text.render("Name", True, COLOR_TEXT.get(dark_mode))
+            screen.blit(command_heading, (NAME_START + BUTTON_PADDING, 125))
+            command_heading = font_text.render("Response", True, COLOR_TEXT.get(dark_mode))
+            screen.blit(command_heading, (RESPONSE_START + BUTTON_PADDING, 125))
             
-            
-            # Render the actual content.
-            renderTextBox(command[0], NAME_START, y, NAME_WIDTH, False)
-            renderTextBox(command[1], RESPONSE_START, y, RESPONSE_WIDTH)
+            # Render the list of commands.
+            if SCROLL_Y > len(COMMANDS) - MAX_COMMANDS:
+                SCROLL_Y = len(COMMANDS) - MAX_COMMANDS
+            i = math.floor(SCROLL_Y)
+            print(len(COMMANDS))
+            if len(COMMANDS) <= MAX_COMMANDS:
+                i = 0
+                loops = len(COMMANDS) - 1
+            else:
+                i = math.floor(SCROLL_Y)
+                loops = MAX_COMMANDS
+                split = (SCROLL_END - SCROLL_START - 100) / (MAX_COMMANDS + 1)
+                pygame.draw.line(screen, COLOR_MENU.get(dark_mode), (SCROLLBAR_X, SCROLL_START), (SCROLLBAR_X, SCROLL_END), 8)
+                pygame.draw.line(screen, COLOR_HOVER.get(dark_mode), (SCROLLBAR_X, SCROLL_START + SCROLL_Y * split), (SCROLLBAR_X, SCROLL_START + SCROLL_Y * split + 100), 8)
+            # for command in COMMANDS:
+            y = 150
+            for j in range(i, i + loops):
+                # Set up variables
+                command = COMMANDS[j]
+                idx = COMMANDS.index(command)
 
-            # Render the toggle button.
-            #if command[2]:
-                #color = COLORS["green"]
-            #else:
-                #color = COLORS["red"]
-            #pygame.draw.rect(screen, color, (TOGGLE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH))
-            renderCheckBox(TOGGLE_START, y + BUTTON_PADDING, command[2])
-            # Render the delete button.
-            pygame.draw.rect(screen, COLORS["gray"], (DELETE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH))
+                # Check if hovering over any of the buttons.
+                hover_data = [
+                    hovering(NAME_START, y, NAME_WIDTH, TEXTBOX_HEIGHT),
+                    hovering(RESPONSE_START, y, RESPONSE_WIDTH, TEXTBOX_HEIGHT),
+                    hovering(COMMAND_TOGGLE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH),
+                    hovering(COMMAND_DELETE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH)
+                ]
+                HOVER.append(hover_data)
+                
+                
+                # Render the actual content.
+                renderTextBox(command[0], NAME_START, y, NAME_WIDTH, False)
+                renderTextBox(command[1], RESPONSE_START, y, RESPONSE_WIDTH)
 
-            # Check if anything in this row was clicked.
-            for button in range(len(hover_data)):
-                if hover_data[button] and mouse_status:
-                    # Something was clicked.
-                    if button == 0:
-                        # Command name.
-                        textWindow(command[0], "Editing %s Name:" % (command[0]), 0, "CN%s" % (idx))
-                    elif button == 1:
-                        # Command response.
-                        textWindow(command[1], "Editing %s Response:" % (command[0]), 0, "CR%s" % (idx))
-                    elif button == 2:
-                        # Toggling command on or off.
-                        COMMANDS[idx][2] = not COMMANDS[idx][2]
-                    elif button == 3:
-                        # Deleting command.
-                        COMMANDS.pop(idx)
-                    
+                # Render the toggle button.
+                renderCheckBox(COMMAND_TOGGLE_START, y + BUTTON_PADDING, command[2])
+                
+                # Render the delete button.
+                # pygame.draw.rect(screen, COLORS["gray"], (COMMAND_DELETE_START, y + BUTTON_PADDING, BUTTON_LENGTH, BUTTON_LENGTH))
+                renderDeleteButton(COMMAND_DELETE_START, y + BUTTON_PADDING, command)
+
+                # Check if anything in this row was clicked.
+                for button in range(len(hover_data)):
+                    if hover_data[button] and mouse_status:
+                        # Something was clicked.
+                        if button == 0:
+                            # Command name.
+                            textWindow(command[0], "Editing %s Name:" % (command[0]), 0, "CN%s" % (idx))
+                        elif button == 1:
+                            # Command response.
+                            textWindow(command[1], "Editing %s Response:" % (command[0]), 0, "CR%s" % (idx))
+                        elif button == 2:
+                            # Toggling command on or off.
+                            COMMANDS[idx][2] = not COMMANDS[idx][2]
+                        elif button == 3:
+                            # Deleting command.
+                            COMMANDS.pop(idx)
+                            EXISTING_COMMANDS.pop(idx)
+                i += 1
+                y += 40
+                        
         # Render the "Add Command" button.
         add_command = renderButton(WINDOW_WIDTH / 2 + 100, 670, 200, "+ New Command...")
         if add_command and mouse_status:

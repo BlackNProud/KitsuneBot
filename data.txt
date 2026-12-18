@@ -6,21 +6,12 @@
 -
 ¶ BOT NAME
 -
-¶ DARK MODE
-True
 ¶ SETTINGS
 1
 ¶ COMMANDS
-!test
-Bot response
-True
 ¶ EVENTS
-¶
 ¶ TIMERS
-¶
 ¶ QUOTES
-¶
 ¶ REWARDS
-¶
 ¶ WALKONS
 ¶

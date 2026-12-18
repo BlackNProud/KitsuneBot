@@ -2,7 +2,7 @@
 
 # Initialization
 import requests, sys
-print("KitsuneBot v0.6.0")
+print("KitsuneBot v0.7.5")
 
 # Load necessary data from data.txt
 with open("data.txt") as file:
@@ -46,23 +46,109 @@ while delimiter not in DATA_PARSED[idx]:
         COMMANDS.update({DATA_PARSED[idx]: DATA_PARSED[idx + 1]})
     idx += 3
 print("Commands dictionary loaded.")
+# List of valid variables to use in commands.
+VARIABLES = [
+    "$user",
+    "$userDisplay",
+    "$arg["
+]
 # Other variables.
 DEBUG_MODE = False
-VARIABLES = [] # Will eventually be used to make dynamic variables.
+args = []
 event_channels = 5
 global_frame = 0
 last_message = ""
 message_requests = 0
 message_latch = 0
 second_to_last_message = ""
+user = ""
+userDisplay = ""
 
 # Helper functions: AltStream API requests translated into Python
 # Credit to curlconverter for most of this code.
 
-def parseResponse(message):
-    # Used to convert the message output into a response.
-    # For now, just return the unmodified message.
-    return message
+def parseResponse(text):
+    # Converts the variables in a message to their respective values.
+    global VARIABLES, user, userDisplay, args
+
+    # Step 1: Split the items into a list, with each variable on a separate line.
+    parsed = []
+    string = ""
+    char = 0
+    while char < len(text):
+        if text[char] == "$":
+            parsed.append(string)
+            string = ""
+        string += text[char]
+        if string in VARIABLES:
+            if text[char] == "[":
+                # Variable has more information.
+                bracket_count = 1
+                latch = 0
+                while bracket_count > 0:
+                    char += 1
+                    if char >= len(text):
+                        bracket_count = 0
+                    string += text[char]
+                    if text[char] == "]":
+                        bracket_count -= 1
+                    if text[char] == "$" and latch == 0:
+                        latch = 1
+                    if text[char] == "[" and latch == 1:
+                        bracket_count += 1
+                        latch = 0
+                    
+                parsed.append(string)
+                string = ""
+            else:
+                # Static variable.
+                parsed.append(string)
+                string = ""
+        char += 1
+    parsed.append(string)
+
+    # Step 2: Process each item in the list.
+    translated = []
+    for item in parsed:
+        if item == "" or item[0] != "$":
+            # Not a variable. Just return the raw data.
+            translated += item
+        else:
+            # Could be a variable. Start with the static variables.
+            if item == "$user":
+                translated += user
+            elif item == "$userDisplay":
+                translated += userDisplay
+            elif "[" in item and "]" in item:
+                # Likely a bracketed variable.
+                start = item.find("[")
+                prefix = item[0:start + 1]
+                if prefix in VARIABLES and item[len(item) - 1] == "]":
+                    # Bracketed variable.
+                    content = item[start + 1:len(item) - 1]
+                    content = parseResponse(content)
+                    result = item
+                    if prefix == "$arg[":
+                        # Returns an argument from the command.
+                        try:
+                            content = int(content)
+                        except:
+                            content = 1
+                        if content >= 1 and content <= len(args):
+                            result = args[content - 1]
+                        elif content > len(args):
+                            result = ""
+                    translated += result
+                else:
+                    # Not a bracketed variable. Return the raw text.
+                    translated += item
+            else:
+                # Not a variable. Just return the raw text.
+                translated += item
+    
+    translated = "".join(translated)
+    return translated
+
 
 def postMessage(text):
     # Posts a message from the bot.
@@ -132,8 +218,16 @@ try:
 
                 if message_type == "message":
                     # Handles simple messages.
-                    if message_requests > 1: # Don't pull the initial startup message
-                        print("New message | %s: \"%s\"" % (last_message["author"], last_message["text"]))
+                    if "authorUsername" in last_message:
+                        user = last_message["authorUsername"]
+                    else:
+                        user = last_message["author"]
+                    userDisplay = last_message["author"]
+                    text = last_message["text"]
+
+                    # Post a log if it wasn't the initial startup message.
+                    if message_requests > 1:
+                        print("New message | %s: \"%s\"" % (userDisplay, text))
                     
                     # Check if the first word is a command.
                     words = last_message["text"].split()
