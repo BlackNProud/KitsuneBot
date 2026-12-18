@@ -69,6 +69,12 @@ Currently, the smoothest way to close a KitsuneBot session is via KeyboardInterr
 
 # Version History + What's New
 
+- v0.7.5 (beta):
+    - Interface now looks way more polished
+    - Variables have been added! Currently the following ones are fully functional:
+        - `$user` - outputs the username of whoever ran the command.
+        - `$userDisplay` - same as above, but outputs the display name.
+        - `$arg[#]` - for using command arguments. "#" pertains to the specific argument number in the command.
 - v0.7.0 (beta):
     - Added the Pygame interface! It's now possible to manage commands and settings in a much more user-friendly interface. (Graphics are a placeholder currently)
     - Changed the formatting of the data file to support more data types.
